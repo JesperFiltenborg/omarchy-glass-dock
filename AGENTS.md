@@ -21,7 +21,7 @@ There's no build step and no package manager. The plugin id is
 ```
 GlassDock.qml        entry point: wires everything, IPC handler
 core/lib/*.mjs       ALL decision logic, pure and unit tested (QML and Node import it)
-core/*.qml           data layer: Settings (JSON file), AppIndex, WindowModel, ToggleKey (show/hide bind)
+core/*.qml           data layer: Settings (JSON file), AppIndex, WindowModel, ToggleKey (show/hide bind), OmarchyDock
 ui/*.qml             views: Dock, DockItem, Switcher (+Panel/Card), SettingsWindow, Theme, Surface …
 hypr/glassdock.lua   Hyprland side: blur, layer rules, Alt+Tab binds (users dofile it)
 tests/               unit (node), lua (fake hl), e2e smoke, tools/lint-qml.mjs

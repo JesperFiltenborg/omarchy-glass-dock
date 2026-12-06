@@ -67,6 +67,11 @@ if io.open(glassdock) then dofile(glassdock) end
 
 Check it with `hyprctl reload && hyprctl configerrors`.
 
+While Glass Dock is enabled it turns Omarchy's own dock off, so only one dock
+shows. It remembers the Omarchy dock's visibility setting (`always`,
+`first-app` or `hidden`) and sets it back when you disable or remove Glass
+Dock. A shell restart leaves the Omarchy dock off.
+
 The snippet does three things:
 
 1. **Turns on Hyprland blur.** Omarchy ships with blur disabled. The snippet
@@ -115,7 +120,9 @@ It appears under **System**, and the menu reloads on save:
 > `hyprctl reload`. The blur settings go with it too.
 
 The show/hide key is bound by the running plugin, not by `hyprland.lua`, so it
-goes away by itself when the plugin is disabled or removed.
+goes away by itself when the plugin is disabled or removed. Omarchy's own dock
+comes back on its own too, with the visibility it had before Glass Dock turned
+it off (kept in `~/.local/state/glassdock/omarchy-dock-visibility`).
 
 ## Controls
 

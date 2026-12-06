@@ -6,11 +6,12 @@ everything else.
 
 ```
 GlassDock.qml            entry point: builds the objects below, exposes IPC target "glassdock"
-├── core/lib/*.mjs      pure logic (windows, apps, switcher, settings, geometry, keys), unit tested
+├── core/lib/*.mjs      pure logic (windows, apps, switcher, settings, geometry, keys, omarchydock), unit tested
 ├── core/Settings.qml    ~/.config/omarchy/glassdock.json ⇄ settings.cfg.*
 ├── core/AppIndex.qml    app id → desktop entry, icon, display name, launch
 ├── core/WindowModel.qml Hyprland windows → per-app groups, MRU order, focus/close actions
 ├── core/ToggleKey.qml   the show/hide key bind, owned through `hyprctl eval` while the shell runs
+├── core/OmarchyDock.qml turns Omarchy's dock off on load, restores it when the plugin is disabled or removed
 ├── ui/Theme.qml         design tokens for the chosen style (glass | omarchy), from the Omarchy theme
 ├── ui/Dock.qml          ×N, one layer surface per monitor (Variants over screens)
 │   ├── DockItem.qml       icon, magnification, dots, launch bounce, mouse actions
@@ -41,6 +42,7 @@ that way: a rule written inline in QML can only be checked by hand.
 | `settings.mjs` | `Settings.qml`, `SettingsWindow.qml`, `GlassDock.qml` | Pin, unpin and reorder, monitor selection |
 | `geometry.mjs` | `Dock.qml`                              | Magnification falloff, shelf growth, the show-on-hover zone |
 | `keys.mjs`     | `ToggleKey.qml`, `SettingsWindow.qml`   | Recording a key press as a Hyprland combo, display names, the bind/unbind Lua |
+| `omarchydock.mjs` | `OmarchyDock.qml`                    | The commands that turn Omarchy's dock off and restore it; restore only when the plugin is no longer enabled |
 
 ## Data flow
 

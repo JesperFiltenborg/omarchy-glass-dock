@@ -38,6 +38,10 @@ Item {
 
   AppIndex { id: appIndex }
 
+  OmarchyDock {
+    pluginId: root.manifest && root.manifest.id ? root.manifest.id : "jesperfiltenborg.glassdock"
+  }
+
   WindowModel {
     id: windowModel
     settings: settingsStore
