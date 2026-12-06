@@ -7,8 +7,10 @@ import "../core/lib/geometry.mjs" as Geometry
 // popups that rise out of it (group previews, context menu, tooltip).
 //
 // The layer surface is taller than the shelf so magnified icons and popups can
-// draw above it; `mask` keeps the transparent part click-through, and Hyprland
-// only blurs pixels above the layer rule's ignore_alpha.
+// draw above it; `mask` limits input to the shelf (with show-on-hover, the
+// reveal zone around it) and an open popup, so everything else reaches the
+// windows behind. Hyprland only blurs pixels above the layer rule's
+// ignore_alpha.
 PanelWindow {
   id: win
 
@@ -43,7 +45,8 @@ PanelWindow {
   exclusiveZone: settings.cfg.overlay ? 0 : shelfHeight + margin
 
   mask: Region {
-    item: hotZone
+    item: zoneHit
+    Region { item: bridgeHit }
     Region { item: popupHit }
   }
 
@@ -156,10 +159,11 @@ PanelWindow {
 
   // ---- show on hover --------------------------------------------------------------
   //
-  // One hover zone (hotZone, inside `stage`) drives everything. While hidden it covers the
-  // dock's resting footprint plus `revealArea` px around it; while shown, the
-  // (possibly magnified) shelf plus the same margin. The `showDelay` dwell
-  // before showing stops accidental reveals when the pointer only passes through.
+  // The pointer anywhere in the input region (see `mask` and inputZones in
+  // core/lib/geometry.mjs) engages the dock: with show-on-hover, the reveal
+  // zone (`revealArea` around the dock's spot, or around the shelf while it is
+  // shown), plus an open popup and the gap up to it. The `showDelay` dwell before showing stops accidental reveals when
+  // the pointer only passes through.
 
   readonly property bool hoverMode: settings.cfg.showOnHover
   property bool shown: false
@@ -223,25 +227,39 @@ PanelWindow {
       onHoveredChanged: win.updateReveal()
     }
 
+    // Input zones; their rules live in core/lib/geometry.mjs.
+    readonly property var zones: Geometry.inputZones({
+      hoverMode: win.hoverMode,
+      revealed: win.revealed,
+      revealArea: win.settings.cfg.revealArea,
+      shelfX: shelf.x,
+      shelfY: shelf.y,
+      shelfWidth: shelf.width,
+      shelfHeight: shelf.height,
+      restingTop: win.height - win.margin - win.shelfHeight,
+      windowWidth: win.width,
+      windowHeight: win.height,
+      popupOpen: popup.open,
+      popupX: popup.x,
+      popupY: popup.y,
+      popupWidth: popup.width,
+      popupHeight: popup.height
+    })
+
     Item {
-      id: hotZone
-      // Geometry rules (reach, 6x sideways, same reach shown or hidden) live
-      // in core/lib/geometry.mjs.
-      readonly property var rect: Geometry.hotZone({
-        hoverMode: win.hoverMode,
-        revealed: win.revealed,
-        revealArea: win.settings.cfg.revealArea,
-        shelfX: shelf.x,
-        shelfY: shelf.y,
-        shelfWidth: shelf.width,
-        restingTop: win.height - win.margin - win.shelfHeight,
-        windowWidth: win.width,
-        windowHeight: win.height
-      })
-      x: rect.x
-      y: rect.y
-      width: rect.width
-      height: rect.height
+      id: zoneHit
+      x: stage.zones.zone.x
+      y: stage.zones.zone.y
+      width: stage.zones.zone.width
+      height: stage.zones.zone.height
+    }
+
+    Item {
+      id: bridgeHit
+      x: stage.zones.bridge.x
+      y: stage.zones.bridge.y
+      width: stage.zones.bridge.width
+      height: stage.zones.bridge.height
     }
 
     // ---- shelf -------------------------------------------------------------------

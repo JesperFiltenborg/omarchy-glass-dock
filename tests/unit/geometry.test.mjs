@@ -36,7 +36,7 @@ describe("peakZoom", () => {
   })
 })
 
-describe("hotZone", () => {
+describe("inputZones", () => {
   const base = {
     hoverMode: true,
     revealed: false,
@@ -44,35 +44,44 @@ describe("hotZone", () => {
     shelfX: 1000,
     shelfY: 380,
     shelfWidth: 200,
+    shelfHeight: 110,
     restingTop: 400,
     windowWidth: 3440,
     windowHeight: 500,
   }
+  const empty = { x: 0, y: 0, width: 0, height: 0 }
+  const side = 24 * G.SIDE_REACH_FACTOR
 
-  it("without show-on-hover it is exactly the shelf", () => {
-    assert.deepEqual(G.hotZone({ ...base, hoverMode: false, revealed: true }), {
-      x: 1000,
-      y: 380,
-      width: 200,
-      height: 120,
-    })
+  it("without show-on-hover is exactly the shelf, not the margin under it", () => {
+    const zones = G.inputZones({ ...base, hoverMode: false, revealed: true })
+    assert.deepEqual(zones.zone, { x: 1000, y: 380, width: 200, height: 110 })
+    assert.deepEqual(G.inputZones({ ...base, hoverMode: false }).zone, empty)
   })
 
-  it("while hidden it reaches revealArea above the resting top and 6x sideways", () => {
-    const side = 24 * G.SIDE_REACH_FACTOR
-    assert.deepEqual(G.hotZone(base), { x: 1000 - side, y: 376, width: 200 + 2 * side, height: 124 })
+  it("while hidden reaches revealArea above the resting spot and 6x sideways", () => {
+    assert.deepEqual(G.inputZones(base).zone, { x: 1000 - side, y: 376, width: 200 + 2 * side, height: 124 })
   })
 
-  it("while shown it follows the (magnified) shelf with the same reach", () => {
-    const zone = G.hotZone({ ...base, revealed: true })
+  it("while shown follows the (magnified) shelf with the same reach", () => {
+    const zone = G.inputZones({ ...base, revealed: true }).zone
     assert.equal(zone.y, 380 - 24)
-    assert.equal(zone.width, G.hotZone(base).width)
+    assert.equal(zone.width, G.inputZones(base).zone.width)
+  })
+
+  it("bridges the gap to an open popup, and only then", () => {
+    const popup = { popupX: 950, popupY: 200, popupWidth: 300, popupHeight: 140 }
+    const open = G.inputZones({ ...base, revealed: true, popupOpen: true, ...popup })
+    assert.deepEqual(open.bridge, { x: 950, y: 340, width: 300, height: 16 })
+    assert.deepEqual(G.inputZones({ ...base, revealed: true, ...popup }).bridge, empty)
+    assert.deepEqual(G.inputZones({ ...base, popupOpen: true, ...popup }).bridge, empty)
   })
 
   it("is clamped to the window", () => {
-    const zone = G.hotZone({ ...base, shelfX: 10, revealArea: 100 })
+    const zone = G.inputZones({ ...base, shelfX: 10, revealArea: 100 }).zone
     assert.equal(zone.x, 0)
     assert.ok(zone.x + zone.width <= base.windowWidth)
-    assert.equal(G.hotZone({ ...base, restingTop: 5, revealArea: 100 }).y, 0)
+    const high = G.inputZones({ ...base, restingTop: 5, revealArea: 100 }).zone
+    assert.equal(high.y, 0)
+    assert.equal(high.height, base.windowHeight)
   })
 })

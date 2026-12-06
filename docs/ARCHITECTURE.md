@@ -39,7 +39,7 @@ that way: a rule written inline in QML can only be checked by hand.
 | `apps.mjs`     | `AppIndex.qml`                          | Desktop-entry matching (web apps by host), names, icon candidates, launch command |
 | `switcher.mjs` | `Switcher.qml`                          | Opening selection, stepping, re-syncing after windows close, Alt-release timing, which monitors show it |
 | `settings.mjs` | `Settings.qml`, `SettingsWindow.qml`, `GlassDock.qml` | Pin, unpin and reorder, monitor selection |
-| `geometry.mjs` | `Dock.qml`                              | Magnification falloff, shelf growth, the show-on-hover zone |
+| `geometry.mjs` | `Dock.qml`                              | Magnification falloff, shelf growth, the input region (`mask`) |
 | `keys.mjs`     | `ToggleKey.qml`, `SettingsWindow.qml`   | Recording a key press as a Hyprland combo, display names, the bind/unbind Lua |
 
 ## Data flow
@@ -99,12 +99,15 @@ can draw above the shelf without a second surface:
 
 - **`exclusiveZone`** reserves only the shelf's resting height, so tiled
   windows aren't pushed up by the headroom. It's 0 in overlay mode. With
-  show-on-hover the strip stays reserved while hidden, and that empty strip
-  is the hover zone.
-- **`mask`** limits input to `hotZone` and the active popup; the rest stays
-  click-through. `hotZone` is the shelf (or, while hidden, its resting
-  footprint), widened by `revealArea` when show-on-hover is on. One
-  HoverHandler on `stage`, the parent of every input item, drives reveal (after a short dwell) and hide (after
+  show-on-hover the strip stays reserved while hidden.
+- **`mask`** limits input to what `inputZones` (geometry.mjs) returns, and
+  the rest is click-through. Without show-on-hover that is just the shelf.
+  With it, the reveal zone: `revealArea` above the shelf (or its resting spot
+  while hidden) down to the screen edge, and 6× that to each side. The zone
+  blocks the windows behind it, since Wayland only reports the pointer where
+  the dock takes input. While a popup is open, the popup and the gap between
+  it and the zone are added. One HoverHandler on `stage`, the parent of every
+  input item, drives reveal (after a short dwell) and hide (after
   `hideDelay`), so there are no competing enter/leave events.
 - **Settings gate creation.** Docks aren't created until `Settings.ready`, so a
   layer surface never starts with default values. A surface created with the
